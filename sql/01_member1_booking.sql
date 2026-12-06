@@ -8,7 +8,7 @@
 --   1. Trigger  trg_booking_block_overlap          (BR8)
 --   2. Trigger  trg_participant_one_active_per_day (BR6)
 --   3. Procedure submit_booking                    (BR1 to BR5, BR7 to BR11, BR9)
---   4. View      v_room_availability               (room x slot grid, next 14 days)
+--   4. View      v_room_availability               (room x slot grid, next 7 days)
 --   5. View      v_booking_details                 (booking with names, used by My Bookings)
 --   6. Procedure cancel_booking                    (student cancels own booking)
 -- =====================================================================
@@ -181,6 +181,9 @@ BEGIN
     IF p_booking_date = CURRENT_DATE AND LOCALTIME >= v_slot.end_time THEN
         RAISE EXCEPTION 'This slot has already ended today.';
     END IF;
+    IF p_booking_date > CURRENT_DATE + 7 THEN
+        RAISE EXCEPTION 'Rooms can only be booked up to 7 days ahead.';
+    END IF;
 
     -- BR3: only students can book Library rooms.
     IF v_building.name = 'Library' AND v_role <> 'student' THEN
@@ -261,7 +264,7 @@ $$;
 -- ---------------------------------------------------------------------
 -- 4. VIEW: v_room_availability
 --    One row for every room, every slot of its building, for today and
---    the next 13 days. The app filters it, for example:
+--    the next 7 days. The app filters it, for example:
 --      SELECT * FROM v_room_availability
 --       WHERE slot_date = '2026-12-10' AND building_id = 1 AND has_lcd
 --       ORDER BY room_label, start_time;
@@ -308,7 +311,7 @@ SELECT d.slot_date,
            AND bk.slot_id = s.slot_id
            AND bk.booking_date = d.slot_date
            AND bk.status = 'WAITLISTED')::int AS waitlist_count
-  FROM (SELECT CURRENT_DATE + n AS slot_date FROM generate_series(0, 13) AS n) d
+  FROM (SELECT CURRENT_DATE + n AS slot_date FROM generate_series(0, 7) AS n) d
  CROSS JOIN room r
   JOIN building b   ON b.building_id = r.building_id
   JOIN time_slot s  ON s.building_id = r.building_id;
