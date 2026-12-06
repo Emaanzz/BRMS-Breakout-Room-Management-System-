@@ -8,6 +8,9 @@
 --   1. Trigger  trg_booking_block_overlap          (BR8)
 --   2. Trigger  trg_participant_one_active_per_day (BR6)
 --   3. Procedure submit_booking                    (BR1 to BR5, BR7 to BR11, BR9)
+--   4. View      v_room_availability               (room x slot grid, next 14 days)
+--   5. View      v_booking_details                 (booking with names, used by My Bookings)
+--   6. Procedure cancel_booking                    (student cancels own booking)
 -- =====================================================================
 
 DROP TRIGGER   IF EXISTS trg_booking_block_overlap          ON booking;
@@ -15,6 +18,9 @@ DROP TRIGGER   IF EXISTS trg_participant_one_active_per_day ON booking_participa
 DROP FUNCTION  IF EXISTS fn_booking_block_overlap();
 DROP FUNCTION  IF EXISTS fn_participant_one_active_per_day();
 DROP PROCEDURE IF EXISTS submit_booking;
+DROP PROCEDURE IF EXISTS cancel_booking;
+DROP VIEW      IF EXISTS v_room_availability;
+DROP VIEW      IF EXISTS v_booking_details;
 
 -- ---------------------------------------------------------------------
 -- 1. TRIGGER: a booking cannot overlap a room block (BR8).
@@ -249,5 +255,134 @@ BEGIN
     -- Save the group. The one-active-booking-per-day trigger runs per member.
     INSERT INTO booking_participant (booking_id, user_id)
     SELECT p_booking_id, m FROM unnest(v_members) AS m;
+END;
+$$;
+
+-- ---------------------------------------------------------------------
+-- 4. VIEW: v_room_availability
+--    One row for every room, every slot of its building, for today and
+--    the next 13 days. The app filters it, for example:
+--      SELECT * FROM v_room_availability
+--       WHERE slot_date = '2026-12-10' AND building_id = 1 AND has_lcd
+--       ORDER BY room_label, start_time;
+--    availability is one of:
+--      OUT_OF_SERVICE, PAST, BLOCKED, BOOKED, AVAILABLE
+--    A BOOKED slot can still be joined as a waitlist (see waitlist_count).
+--    Who booked the room is never shown here.
+-- ---------------------------------------------------------------------
+CREATE VIEW v_room_availability AS
+SELECT d.slot_date,
+       b.building_id,
+       b.name                AS building_name,
+       b.requires_approval,
+       b.min_group_size,
+       r.room_id,
+       r.room_label,
+       r.capacity,
+       r.has_lcd,
+       r.status              AS room_status,
+       s.slot_id,
+       s.slot_label,
+       s.start_time,
+       s.end_time,
+       CASE
+           WHEN r.status <> 'active'
+               THEN 'OUT_OF_SERVICE'
+           WHEN d.slot_date + s.end_time <= LOCALTIMESTAMP
+               THEN 'PAST'
+           WHEN EXISTS (SELECT 1 FROM room_block rb
+                         WHERE rb.room_id = r.room_id
+                           AND rb.start_time < d.slot_date + s.end_time
+                           AND rb.end_time   > d.slot_date + s.start_time)
+               THEN 'BLOCKED'
+           WHEN EXISTS (SELECT 1 FROM booking bk
+                         WHERE bk.room_id = r.room_id
+                           AND bk.slot_id = s.slot_id
+                           AND bk.booking_date = d.slot_date
+                           AND bk.status IN ('PENDING', 'APPROVED', 'CHECKED_IN'))
+               THEN 'BOOKED'
+           ELSE 'AVAILABLE'
+       END                   AS availability,
+       (SELECT count(*) FROM booking bk
+         WHERE bk.room_id = r.room_id
+           AND bk.slot_id = s.slot_id
+           AND bk.booking_date = d.slot_date
+           AND bk.status = 'WAITLISTED')::int AS waitlist_count
+  FROM (SELECT CURRENT_DATE + n AS slot_date FROM generate_series(0, 13) AS n) d
+ CROSS JOIN room r
+  JOIN building b   ON b.building_id = r.building_id
+  JOIN time_slot s  ON s.building_id = r.building_id;
+
+-- ---------------------------------------------------------------------
+-- 5. VIEW: v_booking_details
+--    A booking with the room, building, slot and requester spelled out,
+--    plus the group size counted from booking_participant (never stored).
+--    My Bookings uses it:
+--      SELECT * FROM v_booking_details
+--       WHERE booking_id IN (SELECT booking_id FROM booking_participant
+--                             WHERE user_id = $1)
+--       ORDER BY booking_date DESC, start_time;
+-- ---------------------------------------------------------------------
+CREATE VIEW v_booking_details AS
+SELECT bk.booking_id,
+       bk.status,
+       bk.booking_date,
+       bk.purpose,
+       bk.supporting_faculty_email,
+       bk.created_at,
+       bk.decision_note,
+       bk.requested_by,
+       u.full_name          AS requester_name,
+       b.building_id,
+       b.name               AS building_name,
+       r.room_id,
+       r.room_label,
+       r.has_lcd,
+       s.slot_id,
+       s.slot_label,
+       s.start_time,
+       s.end_time,
+       (SELECT count(*) FROM booking_participant bp
+         WHERE bp.booking_id = bk.booking_id)::int AS group_size
+  FROM booking bk
+  JOIN user_account u ON u.user_id     = bk.requested_by
+  JOIN room r         ON r.room_id     = bk.room_id
+  JOIN building b     ON b.building_id = r.building_id
+  JOIN time_slot s    ON s.slot_id     = bk.slot_id;
+
+-- ---------------------------------------------------------------------
+-- 6. PROCEDURE: cancel_booking
+--    Only the person who made the request can cancel it, and only while
+--    it is PENDING, APPROVED or WAITLISTED and the slot has not started.
+--      CALL cancel_booking(booking_id, user_id);
+-- ---------------------------------------------------------------------
+CREATE PROCEDURE cancel_booking(p_booking_id INTEGER, p_user_id INTEGER)
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_requested_by  INTEGER;
+    v_status        VARCHAR;
+    v_start         TIMESTAMP;
+BEGIN
+    SELECT bk.requested_by, bk.status, bk.booking_date + s.start_time
+      INTO v_requested_by, v_status, v_start
+      FROM booking bk
+      JOIN time_slot s ON s.slot_id = bk.slot_id
+     WHERE bk.booking_id = p_booking_id
+       FOR UPDATE OF bk;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Booking does not exist.';
+    END IF;
+    IF v_requested_by <> p_user_id THEN
+        RAISE EXCEPTION 'Only the person who made the request can cancel it.';
+    END IF;
+    IF v_status NOT IN ('PENDING', 'APPROVED', 'WAITLISTED') THEN
+        RAISE EXCEPTION 'A booking with status % cannot be cancelled.', v_status;
+    END IF;
+    IF v_start <= LOCALTIMESTAMP THEN
+        RAISE EXCEPTION 'This slot has already started, so the booking cannot be cancelled.';
+    END IF;
+
+    UPDATE booking SET status = 'CANCELLED' WHERE booking_id = p_booking_id;
 END;
 $$;
