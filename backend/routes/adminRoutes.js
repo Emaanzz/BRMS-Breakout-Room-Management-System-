@@ -363,4 +363,17 @@ router.get('/admin/users', handle(async (req, res) => {
   res.json(r.rows);
 }));
 
+
+// WHO AM I   GET /api/admin/me   (name + building shown in the header)
+
+router.get('/admin/me', handle(async (req, res) => {
+  const r = await query(
+    `SELECT u.user_id, u.full_name, b.building_id, b.name AS building_name
+     FROM user_account u JOIN building b ON b.building_id = u.building_id
+     WHERE u.user_id = $1`,
+    [req.admin.user_id]
+  );
+  res.json(r.rows[0]);
+}));
+
 export default router;
