@@ -8,7 +8,6 @@
 -- (stored as a bcrypt hash, so Node's bcrypt.compare() works on it)
 -- =====================================================================
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 TRUNCATE incident, room_block, booking_participant, booking,
          time_slot, room, user_account, building
@@ -32,7 +31,8 @@ INSERT INTO building (name, campus, requires_approval, grace_period_minutes, min
 --    ids 6 to 17  students (student number k has user_id k + 5)
 -- ---------------------------------------------------------------------
 INSERT INTO user_account (erp_or_staff_id, full_name, email, password_hash, phone, role, building_id)
-SELECT v.erp, v.full_name, v.email, crypt('Test@1234', gen_salt('bf', 10)), v.phone, v.role, v.building_id
+SELECT v.erp, v.full_name, v.email, '$2b$10$qEOfejqTnUPAOJdBiIn5BuquejrOkzqTXVr/KuF8d5jxOIMGFfJL.', v.phone, v.role, v.building_id
+
 FROM (VALUES
     -- admins
     ('S1001', 'Adeel Raza (Adamjee Admin)',  'adeel.raza@iba.edu.pk',        '0300-1000001', 'admin',   1),
