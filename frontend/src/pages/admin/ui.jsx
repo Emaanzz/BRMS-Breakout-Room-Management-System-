@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 
-// Page heading. The building name lives in the top banner of AdminLayout.
 export function Title({ children }) {
   return <h1>{children}</h1>
 }
@@ -14,15 +13,18 @@ export function Dialog({ title, children, confirmLabel = 'Confirm', danger, disa
     return () => window.removeEventListener('keydown', onKey)
   }, [onCancel])
   return (
-    <div className="dlg-back" onMouseDown={onCancel}>
-      <div className="dlg" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()}>
+    <div className="adm-back" onMouseDown={onCancel}>
+      <div className="adm-dlg" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()}>
         <h3>{title}</h3>
         {children}
-        <div className="dlg-acts">
-          <button className="ghost" onClick={onCancel}>Cancel</button>
-          <button className={danger ? 'danger-solid' : ''} disabled={disabled} onClick={onConfirm}>{confirmLabel}</button>
+        <div className="row adm-acts">
+          <button className="btn" onClick={onCancel}>Cancel</button>
+          <button className={'btn ' + (danger ? 'btn-danger' : 'btn-primary')} disabled={disabled} onClick={onConfirm}>{confirmLabel}</button>
         </div>
       </div>
     </div>
   )
 }
+
+export const Alert = ({ msg }) =>
+  msg ? <div className={'alert ' + (msg.startsWith('Error') ? 'alert-err' : 'alert-ok')}>{msg}</div> : null

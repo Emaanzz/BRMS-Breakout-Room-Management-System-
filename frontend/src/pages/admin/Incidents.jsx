@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api, useFetch, fmt, day } from './adminApi.js'
-import { Dialog, Title } from './ui.jsx'
+import { Alert, Dialog, Title } from './ui.jsx'
 
 const empty = { booking_id: '', incident_type: 'noise', description: '', action_taken: '' }
 
@@ -29,35 +29,49 @@ export default function Incidents() {
   return (
     <>
       <Title>Incidents</Title>
-      {msg && <p className={msg.startsWith('Error') ? 'err' : 'ok'}>{msg}</p>}
-      <form className="form" onSubmit={add}>
-        <input required type="number" min="1" placeholder="Booking ID" value={f.booking_id} onChange={set('booking_id')} />
-        <select value={f.incident_type} onChange={set('incident_type')}>
-          <option value="noise">Noise</option><option value="over_capacity">Over capacity</option>
-          <option value="late_release">Late release</option><option value="misconduct">Misconduct</option>
-        </select>
-        <input placeholder="What happened" value={f.description} onChange={set('description')} />
-        <input placeholder="Action taken" value={f.action_taken} onChange={set('action_taken')} />
-        <button>Log incident</button>
+      <Alert msg={msg} />
+      <form className="panel" onSubmit={add}>
+        <div className="adm-form">
+          <div className="field"><label className="lbl" htmlFor="i-id">Booking ID</label>
+            <input id="i-id" className="inp" required type="number" min="1" value={f.booking_id} onChange={set('booking_id')} /></div>
+          <div className="field"><label className="lbl" htmlFor="i-type">Type</label>
+            <select id="i-type" className="inp" value={f.incident_type} onChange={set('incident_type')}>
+              <option value="noise">Noise</option><option value="over_capacity">Over capacity</option>
+              <option value="late_release">Late release</option><option value="misconduct">Misconduct</option>
+            </select></div>
+          <div className="field"><label className="lbl" htmlFor="i-what">What happened</label>
+            <input id="i-what" className="inp" value={f.description} onChange={set('description')} /></div>
+          <div className="field"><label className="lbl" htmlFor="i-act">Action taken</label>
+            <input id="i-act" className="inp" value={f.action_taken} onChange={set('action_taken')} /></div>
+          <div className="field"><button className="btn btn-primary">Log incident</button></div>
+        </div>
       </form>
-      <table>
-        <thead><tr><th>Logged</th><th>Room</th><th>Booking date</th><th>Booked by</th><th>Type</th><th>What happened</th><th>Action taken</th><th></th></tr></thead>
-        <tbody>
-          {inc.data?.map((i) => (
-            <tr key={i.incident_id}>
-              <td>{fmt(i.created_at)}</td><td>{i.room_label}</td><td>{day(i.booking_date)}</td>
-              <td>{i.booked_by_name}</td><td>{i.incident_type}</td>
-              <td>{i.description}</td><td>{i.action_taken}</td>
-              <td className="acts"><button onClick={() => { setAction(i.action_taken || ''); setEditing(i) }}>Edit action</button></td>
-            </tr>
-          ))}
-          {inc.data?.length === 0 && <tr><td colSpan="8" className="empty">No incidents logged.</td></tr>}
-        </tbody>
-      </table>
+
+      <div className="panel">
+        {inc.data?.length === 0 && <div className="empty">No incidents logged.</div>}
+        {inc.data?.length > 0 && (
+          <div className="tablewrap"><table className="table">
+            <thead><tr><th>Logged</th><th>Room</th><th>Booking date</th><th>Booked by</th><th>Type</th><th>What happened</th><th>Action taken</th><th></th></tr></thead>
+            <tbody>
+              {inc.data.map((i) => (
+                <tr key={i.incident_id}>
+                  <td className="nowrap">{fmt(i.created_at)}</td><td>{i.room_label}</td><td className="nowrap">{day(i.booking_date)}</td>
+                  <td>{i.booked_by_name}</td><td>{i.incident_type.replace('_', ' ')}</td>
+                  <td>{i.description}</td><td>{i.action_taken}</td>
+                  <td className="right nowrap"><button className="btn btn-sm" onClick={() => { setAction(i.action_taken || ''); setEditing(i) }}>Edit action</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        )}
+      </div>
+
       {editing && (
         <Dialog title="Action taken" confirmLabel="Save action" onConfirm={saveAction} onCancel={() => setEditing(null)}>
-          <p className="sub dlg-sub">{editing.room_label} · {editing.incident_type} · booked by {editing.booked_by_name}</p>
-          <textarea rows="3" autoFocus value={action} onChange={(e) => setAction(e.target.value)} />
+          <div className="field">
+            <label className="lbl" htmlFor="act">Action taken</label>
+            <textarea id="act" className="inp" rows="3" autoFocus value={action} onChange={(e) => setAction(e.target.value)} />
+          </div>
         </Dialog>
       )}
     </>

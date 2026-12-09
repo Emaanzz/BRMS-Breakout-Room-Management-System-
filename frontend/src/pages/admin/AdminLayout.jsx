@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useFetch } from './adminApi.js'
-import './admin.css'
+import '../../theme.css'
+import './adminExtras.css'
 
 const links = [
   ['/admin', 'Dashboard', true],
@@ -12,22 +13,19 @@ const links = [
 export default function AdminLayout() {
   const { data: me, error } = useFetch('/admin/me')
   return (
-    <div className="adm">
-      <header className="adm-top">
-        <div className="adm-bar">
-          <div className="adm-bldg">{me ? me.building_name : 'BRMS Admin'}</div>
-          <span className="adm-who">BRMS Admin{me ? ' · ' + me.full_name : ''}</span>
-        </div>
-        <nav>
+    <div className="ds adm">
+      <header>
+        <div className="eyebrow">BRMS Admin{me ? ' · ' + me.full_name : ''}</div>
+        <div className="adm-bldg">{me ? me.building_name : 'BRMS Admin'}</div>
+        <div className="rule" />
+        <nav className="tabs">
           {links.map(([to, label, end]) => (
-            <NavLink key={to} to={to} end={end}>{label}</NavLink>
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => 'tab' + (isActive ? ' on' : '')}>{label}</NavLink>
           ))}
         </nav>
       </header>
-      <main className="adm-main">
-        {error && <p className="err">{error}</p>}
-        <Outlet context={me} />
-      </main>
+      {error && <div className="alert alert-err">{error}</div>}
+      <Outlet context={me} />
     </div>
   )
 }
