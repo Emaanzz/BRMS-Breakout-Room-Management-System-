@@ -14,7 +14,7 @@ async function request(method, path, body) {
   const res = await fetch('/api' + path, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
 
   let data = null;
@@ -34,4 +34,6 @@ async function request(method, path, body) {
 export const api = {
   get: (path) => request('GET', path),
   post: (path, body) => request('POST', path, body || {}),
+  put: (path, body) => request('PUT', path, body || {}),
+  del: (path) => request('DELETE', path),
 };

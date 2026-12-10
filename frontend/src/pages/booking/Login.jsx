@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../AuthContext.jsx';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -12,36 +13,26 @@ export default function Login() {
 
   async function submit(e) {
     e.preventDefault();
-    setError('');
-    setBusy(true);
+    setError(''); setBusy(true);
     try {
       const user = await login(email, password);
-      navigate(user.role === 'admin' ? '/admin' : '/rooms');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
+      const from = location.state && location.state.from;
+      navigate(from ? from.pathname + (from.search || '') : (user.role === 'admin' ? '/admin' : '/rooms'), { replace: true });
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
 
   return (
-    <div className="card narrow">
+    <form className="panel center" style={{ textAlign: 'left' }} onSubmit={submit}>
+      <div className="eyebrow">IBA Main Campus</div>
       <h1>Log in</h1>
-      <form onSubmit={submit}>
-        <label>
-          IBA email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label>
-          Password
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        {error && <p className="error">{error}</p>}
-        <button className="primary" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
-      </form>
-      <p className="muted">
-        New here? <Link to="/register">Create an account</Link>
-      </p>
-    </div>
+      <p className="muted">Sign in with your IBA email to book a breakout room.</p>
+      <div className="field"><label className="lbl" htmlFor="le">IBA email</label>
+        <input id="le" className="inp" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
+      <div className="field"><label className="lbl" htmlFor="lp">Password</label>
+        <input id="lp" className="inp" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
+      {error && <div className="alert alert-err">{error}</div>}
+      <button className="btn btn-primary" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
+      <p className="muted" style={{ marginTop: 14 }}>New here? <Link to="/register">Create an account</Link></p>
+    </form>
   );
 }

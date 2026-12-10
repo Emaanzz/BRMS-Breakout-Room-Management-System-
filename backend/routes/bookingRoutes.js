@@ -119,7 +119,7 @@ router.get('/auth/me', authenticate, async (req, res) => {
 router.get('/buildings', authenticate, async (req, res) => {
   try {
     const r = await query(
-      `SELECT building_id, name, requires_approval, min_group_size
+      `SELECT building_id, name, requires_approval, min_group_size, grace_period_minutes
          FROM building ORDER BY name`
     );
     res.json(r.rows);
