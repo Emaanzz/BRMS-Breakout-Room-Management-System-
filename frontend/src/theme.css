@@ -1,0 +1,153 @@
+/* =====================================================================
+   BRMS design system: Midnight and teal
+   Put this file at frontend/src/theme.css and import it once in main.jsx
+   (after index.css):  import './theme.css';
+
+   Rules
+   - Wrap the root element of every page in <div className="ds">.
+   - Everything is scoped under .ds so it cannot clash with older styles.
+   - No animations and no transitions inside pages (the shell adds class "anim" for the Rooms screens).
+   ===================================================================== */
+
+.ds{
+  --bgA:#173a52; --bgB:#0b1622;
+  --acc:#4fd1c5; --accH:#6fe0d5; --accInk:#05211e; --glow:rgba(79,209,197,.18);
+  --ink:#e9e4d8; --ink2:#f3efe6; --mut:#97a3b8; --mut2:#6f7c92;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --panel:rgba(255,255,255,.035);
+  --ok:#4cc38a;   --okT:#8be0b4;
+  --bad:#e5736b;  --badT:#ef9b94;
+  --warn:#e0b074; --warnT:#e6bf86;
+  --info:#6aa8e8; --infoT:#9cc4f2;
+
+  background:radial-gradient(1100px 520px at 50% -60px,var(--bgA) 0%,var(--bgB) 62%);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-size:14px; line-height:1.5;
+  border-radius:14px; padding:22px 24px 28px; min-height:420px;
+}
+.ds *,.ds *::before,.ds *::after{box-sizing:border-box}
+/* Teammates' pages: no motion. The app shell and the Rooms screens add class "anim" to opt in. */
+.ds:not(.anim) *,.ds:not(.anim) *::before,.ds:not(.anim) *::after{animation:none!important;transition:none!important}
+/* A page wrapped in .ds inside the app shell must not draw a second background or padding. */
+.ds .ds{background:none;padding:0;border-radius:0;min-height:0}
+
+/* ---------- typography ---------- */
+.ds h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:32px;line-height:1.2;margin:6px 0;color:var(--ink2)}
+.ds h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:22px;line-height:1.25;margin:0 0 10px;color:var(--ink2)}
+.ds h3{font-size:15px;font-weight:600;margin:0 0 8px;color:var(--ink2)}
+.ds p{margin:0 0 10px}
+.ds a{color:var(--acc)}
+.ds .eyebrow{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--acc)}
+.ds .muted{color:var(--mut)}
+.ds .small{font-size:12.5px}
+.ds .nowrap{white-space:nowrap}
+.ds .right{text-align:right}
+.ds .rule{width:44px;height:2px;background:var(--acc);margin:10px 0 14px}
+.ds .crumb{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin-bottom:14px}
+
+/* ---------- layout ---------- */
+.ds .stack>*+*{margin-top:14px}
+.ds .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ds .row.between{justify-content:space-between}
+.ds .grow{flex:1}
+.ds .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ds .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:760px){.ds .grid2,.ds .grid3{grid-template-columns:1fr}}
+.ds .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.ds .center{max-width:520px;margin:30px auto;text-align:center}
+
+/* ---------- buttons ---------- */
+.ds .btn{display:inline-block;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line2);border-radius:10px;padding:9px 16px;cursor:pointer;text-decoration:none;line-height:1.3}
+.ds .btn:hover{background:rgba(255,255,255,.07)}
+.ds .btn-primary{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
+.ds .btn-primary:hover{background:var(--accH);border-color:var(--accH)}
+.ds .btn-danger{color:var(--badT);border-color:rgba(229,115,107,.55)}
+.ds .btn-danger:hover{background:rgba(229,115,107,.12)}
+.ds .btn-sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.ds .btn[disabled]{opacity:.4;cursor:default}
+.ds .btn:focus-visible,.ds .inp:focus-visible,.ds .tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------- forms ---------- */
+.ds .field{margin-bottom:12px}
+.ds .lbl{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.ds .inp{display:block;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(0,0,0,.25);color:var(--ink2);font:inherit}
+.ds .inp::placeholder{color:var(--mut2)}
+.ds select.inp option{background:#0b1622;color:#f3efe6}
+.ds textarea.inp{min-height:84px;resize:vertical}
+.ds .hint{color:var(--mut);font-size:12.5px;margin-top:4px}
+.ds .err{color:var(--badT);margin:6px 0}
+.ds .okt{color:var(--okT)}
+.ds .check{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.ds .check input{accent-color:var(--acc)}
+
+/* ---------- pills and statuses ---------- */
+.ds .pill{display:inline-block;padding:3px 11px;border-radius:999px;border:1px solid var(--line2);font-size:12px;letter-spacing:.03em;color:#cfd6e2}
+.ds .pill.ok{color:#7ad1a0;border-color:rgba(122,209,160,.4)}
+.ds .pill.warn{color:var(--warn);border-color:rgba(224,176,116,.4)}
+.ds .pill.bad{color:var(--badT);border-color:rgba(229,115,107,.4)}
+.ds .pill.info{color:var(--infoT);border-color:rgba(106,168,232,.4)}
+.ds .st{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.ds .st-APPROVED,.ds .st-CHECKED_IN,.ds .st-COMPLETED{background:rgba(76,195,138,.15);color:var(--okT)}
+.ds .st-PENDING{background:rgba(224,176,116,.15);color:var(--warnT)}
+.ds .st-WAITLISTED{background:rgba(106,168,232,.15);color:var(--infoT)}
+.ds .st-REJECTED,.ds .st-CANCELLED,.ds .st-NO_SHOW{background:rgba(229,115,107,.15);color:var(--badT)}
+.ds .st-EXPIRED{background:rgba(255,255,255,.06);color:var(--mut)}
+
+/* ---------- room chips (use when showing room availability) ---------- */
+.ds .chip{display:inline-flex;flex-direction:column;min-width:104px;padding:8px 12px;border-radius:10px;text-align:left;line-height:1.3;border:1px solid transparent;font:inherit}
+.ds .chip small{font-size:11px;opacity:.85}
+.ds .chip.free{background:rgba(76,195,138,.12);border-color:rgba(76,195,138,.5);color:var(--okT)}
+.ds .chip.booked{background:rgba(229,115,107,.12);border-color:rgba(229,115,107,.4);color:var(--badT)}
+.ds .chip.blocked{background:rgba(224,176,116,.12);border-color:rgba(224,176,116,.4);color:var(--warnT)}
+.ds .chip.past,.ds .chip.oos{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--mut2)}
+.ds .chip.sel{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+
+/* ---------- tables ---------- */
+.ds .tablewrap{overflow-x:auto}
+.ds .table{width:100%;border-collapse:collapse;font-size:13.5px}
+.ds .table th{text-align:left;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.ds .table td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.ds .table tbody tr:hover td{background:rgba(255,255,255,.03)}
+
+/* ---------- messages ---------- */
+.ds .alert{padding:10px 14px;border-radius:10px;border:1px solid;margin-bottom:12px}
+.ds .alert-ok{color:var(--okT);border-color:rgba(76,195,138,.45);background:rgba(76,195,138,.08)}
+.ds .alert-err{color:var(--badT);border-color:rgba(229,115,107,.45);background:rgba(229,115,107,.08)}
+.ds .alert-warn{color:var(--warnT);border-color:rgba(224,176,116,.45);background:rgba(224,176,116,.08)}
+.ds .alert-info{color:var(--infoT);border-color:rgba(106,168,232,.45);background:rgba(106,168,232,.08)}
+.ds .empty{padding:26px;text-align:center;color:var(--mut);border:1px dashed var(--line2);border-radius:12px}
+
+/* ---------- tabs ---------- */
+.ds .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ds .tab{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--mut);cursor:pointer}
+.ds .tab:hover{color:var(--ink2);background:rgba(255,255,255,.05)}
+.ds .tab.on{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
+
+/* ---------- stats, bars, key-value ---------- */
+.ds .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.ds .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ds .stat b{display:block;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:30px;line-height:1.2;color:var(--ink2)}
+.ds .stat span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.ds .barrow{display:flex;align-items:center;gap:10px;margin:7px 0}
+.ds .barlab{flex:0 0 150px;font-size:13px}
+.ds .bar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}
+.ds .bar>i{display:block;height:100%;background:var(--acc)}
+.ds .barval{flex:0 0 64px;text-align:right;font-size:13px;color:var(--mut)}
+.ds .kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:0}
+.ds .kv dt{color:var(--mut)}
+.ds .kv dd{margin:0}
+
+/* ---------- QR codes ---------- */
+.ds .qrbox{display:inline-block;background:#ffffff;padding:12px;border-radius:12px;line-height:0}
+.ds .qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.ds .qrcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+
+/* ---------- print (QR sheets and reports) ---------- */
+@media print{
+  .ds{background:#fff;color:#000;padding:0}
+  .ds .noprint{display:none!important}
+  .ds .panel,.ds .qrcard,.ds .stat{background:#fff;border-color:#bbb}
+  .ds h1,.ds h2,.ds h3,.ds .stat b{color:#000}
+  .ds .muted,.ds .stat span,.ds .table th{color:#444}
+}

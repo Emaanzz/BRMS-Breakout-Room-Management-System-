@@ -8,6 +8,7 @@
 -- Run:  psql -U postgres -d brms -f schema.sql
 -- =====================================================================
 
+DROP TABLE IF EXISTS email_notification  CASCADE;   -- created by 03_member3 (supporting table)
 DROP TABLE IF EXISTS incident            CASCADE;
 DROP TABLE IF EXISTS room_block          CASCADE;
 DROP TABLE IF EXISTS booking_participant CASCADE;

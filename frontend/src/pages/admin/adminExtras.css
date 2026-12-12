@@ -1,0 +1,15 @@
+/* Admin-only additions on top of the shared design system (src/theme.css). */
+.ds.adm { max-width: 1150px; margin: 0 auto; text-align: left; }
+.ds .adm-bldg { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 40px; line-height: 1.15; color: var(--ink2); }
+.ds a.tab { text-decoration: none; display: inline-block; }
+.ds .inp.auto { width: auto; display: inline-block; }
+.ds .adm-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; }
+.ds .adm-form .field { margin-bottom: 0; }
+.ds .adm-sec { margin: 22px 0 10px; }
+
+/* confirm / input dialog (the design system has none) */
+.ds .adm-back { position: fixed; inset: 0; background: rgba(3, 10, 18, .72); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.ds .adm-dlg { background: #0f2233; border: 1px solid var(--line2); border-radius: 14px; padding: 20px; width: min(460px, 100%); }
+.ds .adm-dlg h3 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 20px; margin: 0 0 12px; }
+.ds .adm-acts { justify-content: flex-end; margin-top: 16px; }
+@media (max-width: 760px) { .ds .adm-bldg { font-size: 30px; } }

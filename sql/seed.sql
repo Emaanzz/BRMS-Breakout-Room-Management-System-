@@ -1,6 +1,6 @@
 -- =====================================================================
 -- BRMS: seed.sql : fake test data for development and the demo
--- Run AFTER schema.sql:  psql -U postgres -d brms -f seed.sql
+-- Run AFTER schema.sql:  psql -U postgres -d brms_db -f seed.sql
 -- Safe to re-run: it empties all tables and restarts the id counters,
 -- so the ids below are always the same (the comments rely on that).
 --
@@ -8,7 +8,6 @@
 -- (stored as a bcrypt hash, so Node's bcrypt.compare() works on it)
 -- =====================================================================
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 TRUNCATE incident, room_block, booking_participant, booking,
          time_slot, room, user_account, building
@@ -19,6 +18,9 @@ RESTART IDENTITY CASCADE;
 --    Library: no approval, short grace period, min group 3 (from interview).
 --    Adamjee / Tabba: admin approval, longer grace period (30 to 60 min).
 --    min_group_size 3 for Adamjee and Tabba is an assumption; change if needed.
+--    For the demo, the no-show and waitlist promotion are shown with
+--    tests/demo_queries.sql (Q7), which shortens the grace period for one
+--    run and then restores 45, so normal check-in keeps working.
 -- ---------------------------------------------------------------------
 INSERT INTO building (name, campus, requires_approval, grace_period_minutes, min_group_size) VALUES
     ('Adamjee Building', 'Main', TRUE,  45, 3),
@@ -29,31 +31,33 @@ INSERT INTO building (name, campus, requires_approval, grace_period_minutes, min
 -- 2. USERS   password for all = Test@1234
 --    ids 1 to 3   admins   (1 Adamjee, 2 Tabba, 3 Library)
 --    ids 4 to 5   faculty
---    ids 6 to 17  students (student number k has user_id k + 5)
+--    ids 6 to 17  students
 -- ---------------------------------------------------------------------
 INSERT INTO user_account (erp_or_staff_id, full_name, email, password_hash, phone, role, building_id)
-SELECT v.erp, v.full_name, v.email, crypt('Test@1234', gen_salt('bf', 10)), v.phone, v.role, v.building_id
+SELECT v.erp, v.full_name, v.email, '$2b$10$qEOfejqTnUPAOJdBiIn5BuquejrOkzqTXVr/KuF8d5jxOIMGFfJL.', v.phone, v.role, v.building_id
+
 FROM (VALUES
     -- admins
-    ('S1001', 'Adeel Raza (Adamjee Admin)',  'adeel.raza@iba.edu.pk',        '0300-1000001', 'admin',   1),
-    ('S1002', 'Tahira Noor (Tabba Admin)',   'tahira.noor@iba.edu.pk',       '0300-1000002', 'admin',   2),
-    ('S1003', 'Rabia Anwar (Library Staff)', 'rabia.anwar@iba.edu.pk',       '0300-1000003', 'admin',   3),
+    ('S1001', 'Rao Israr (Adamjee Admin)',      'rao.is@iba.edu.pk',            '0300-1000001', 'admin',   1),
+    ('S1002', 'Syed Ali (Tabba Admin)',         'sm.ali@iba.edu.pk',            '0300-1000002', 'admin',   2),
+    ('S1003', 'Ramisha Nadeem (Library Staff)', 'ramisha.nah@iba.edu.pk',       '0300-1000003', 'admin',   3),
     -- faculty
-    ('F2001', 'Dr. Saad Mirza',              'saad.mirza@iba.edu.pk',        '0300-2000001', 'faculty', NULL),
-    ('F2002', 'Ms. Hina Farooq',             'hina.farooq@iba.edu.pk',       '0300-2000002', 'faculty', NULL),
+    ('F2001', 'Ms. Tasbiha Fatima',             'tas.fat@iba.edu.pk',           '0300-2000001', 'faculty', NULL),
+    ('F2002', 'Ms. Abeera Tariq',               'abeeratariq@iba.edu.pk',       '0300-2000002', 'faculty', NULL),
     -- students
-    ('31001', 'Ayesha Khan',                 'akhan.31001@khi.iba.edu.pk',   '0301-3000001', 'student', NULL),
-    ('31002', 'Bilal Ahmed',                 'bahmed.31002@khi.iba.edu.pk',  '0301-3000002', 'student', NULL),
-    ('31003', 'Zara Siddiqui',                'zsiddiqui.31003@khi.iba.edu.pk','0301-3000003','student', NULL),
-    ('31004', 'Daniyal Shah',                'dshah.31004@khi.iba.edu.pk',   '0301-3000004', 'student', NULL),
-    ('31005', 'Esha Malik',                  'emalik.31005@khi.iba.edu.pk',  '0301-3000005', 'student', NULL),
-    ('31006', 'Faizan Qureshi',              'fqureshi.31006@khi.iba.edu.pk','0301-3000006', 'student', NULL),
-    ('31007', 'Hira Baig',                   'hbaig.31007@khi.iba.edu.pk',   '0301-3000007', 'student', NULL),
-    ('31008', 'Ibrahim Lodhi',               'ilodhi.31008@khi.iba.edu.pk',  '0301-3000008', 'student', NULL),
-    ('31009', 'Javeria Hussain',             'jhussain.31009@khi.iba.edu.pk','0301-3000009', 'student', NULL),
-    ('31010', 'Kamran Ali',                  'kali.31010@khi.iba.edu.pk',    '0301-3000010', 'student', NULL),
-    ('31011', 'Laiba Rehman',                'lrehman.31011@khi.iba.edu.pk', '0301-3000011', 'student', NULL),
-    ('31012', 'Mustafa Iqbal',               'miqbal.31012@khi.iba.edu.pk',  '0301-3000012', 'student', NULL)
+    ('31610', 'Emaan Tariq',                    'ET.31610@khi.iba.edu.pk',      '0301-3000001', 'student', NULL),
+    ('31635', 'Aleena Iqbal',                   'AI.31635@khi.iba.edu.pk',      '0301-3000002', 'student', NULL),
+    ('31624', 'Waniya Jabeen',                  'WJ.31624@khi.iba.edu.pk',      '0301-3000003', 'student', NULL),
+    ('30696', 'Bareera Rehan',                  'BR.30696@khi.iba.edu.pk',      '0301-3000004', 'student', NULL),
+    ('31005', 'Eesha Fatima',                   'EF.31005@khi.iba.edu.pk',      '0301-3000005', 'student', NULL),
+    ('31006', 'Uroos Fatima',                   'UF.31006@khi.iba.edu.pk',      '0301-3000006', 'student', NULL),
+    ('31007', 'Fatima Ishaq',                   'FI.31007@khi.iba.edu.pk',      '0301-3000007', 'student', NULL),
+    ('31008', 'Abdul Rehman Lodhi',             'arlodhi.31008@khi.iba.edu.pk', '0301-3000008', 'student', NULL),
+    ('31009', 'Huzaifa Iqbal',                  'HI.31009@khi.iba.edu.pk',      '0301-3000009', 'student', NULL),
+    ('31010', 'Fatima Batool',                  'FB.31010@khi.iba.edu.pk',      '0301-3000010', 'student', NULL),
+    ('31011', 'Aliza Agha',                     'AA.31011@khi.iba.edu.pk',      '0301-3000011', 'student', NULL),
+    ('31012', 'Taha Ali',                       'TA.31012@khi.iba.edu.pk',      '0301-3000012', 'student', NULL),
+		('31086', 'Shayan Khalid',                       'SK.31086@khi.iba.edu.pk',      '0301-3000013', 'student', NULL)
 ) AS v(erp, full_name, email, phone, role, building_id);
 
 -- ---------------------------------------------------------------------
@@ -96,8 +100,7 @@ ORDER BY b.building_id, s.st;
 
 -- ---------------------------------------------------------------------
 -- 5. SAMPLE BOOKINGS (dates are relative to today, so the demo always
---    has fresh "tomorrow" data). Run this file BEFORE you add triggers
---    and procedures, or re-run it only on an empty database.
+--    has fresh "tomorrow" data). Safe to re-run at any time.
 --
 --    id 1  Library Room 12, tomorrow, APPROVED (auto-approved, no admin)
 --    id 2  Adamjee Room 1,  tomorrow slot 2, PENDING
@@ -111,7 +114,7 @@ INSERT INTO booking (room_id, slot_id, booking_date, requested_by, purpose,
                      supporting_faculty_email, status, created_at, decided_by, decision_note) VALUES
     (12, 13, CURRENT_DATE + 1, 6,  'Group study for Calculus quiz',  NULL,
         'APPROVED',  now() - interval '5 hours', NULL, NULL),
-    (1,  2,  CURRENT_DATE + 1, 9,  'Database project meeting', 'saad.mirza@iba.edu.pk',
+    (1,  2,  CURRENT_DATE + 1, 9,  'Database project meeting', 'tas.fat@iba.edu.pk',
         'PENDING',   now() - interval '3 hours', NULL, NULL),
     (1,  2,  CURRENT_DATE + 1, 12, 'Marketing presentation practice', NULL,
         'WAITLISTED', now() - interval '2 hours', NULL, NULL),

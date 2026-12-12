@@ -7,6 +7,7 @@ import { query } from './db.js';
 import bookingRoutes from './routes/bookingRoutes.js';
 import checkinRoutes from './routes/checkinRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import { startAutomation } from './services/automation.js';
 
 const app = express();
 app.use(cors());
@@ -22,5 +23,13 @@ app.use('/api', bookingRoutes);   // Member 1
 app.use('/api', adminRoutes);     // Member 2
 app.use('/api', checkinRoutes);   // Member 3
 
-app.listen(process.env.PORT || 5000, () =>
-  console.log('BRMS backend running on port ' + (process.env.PORT || 5000)));
+app.listen(process.env.PORT || 5000, () => {
+
+    console.log(
+        'BRMS backend running on port ' +
+        (process.env.PORT || 5000)
+    );
+
+    startAutomation();
+
+});
